@@ -1,0 +1,131 @@
+\section{Brandes Algorithm for Weighted Graphs}
+\label{sec:brandes-weighted}
+
+\subsection{Weighted Shortest Paths}
+
+Let $\omega(u,v) > 0$ be the edge weight (distance/cost) on edge $(u,v)$.
+The predecessor set of $w$ with respect to source $s$ is:
+\begin{equation}
+  \Pred_s(w) =
+  \left\{u \in \V :
+  (u,w) \in \E \text{ and }
+  \dist(s,w) = \dist(s,u) + \omega(u,w)\right\}.
+  \label{eq:weighted-predecessors}
+\end{equation}
+
+The same dependency recursion (Equation~\eqref{eq:brandes-recursion}) still applies.
+The \emph{difference} from the unweighted case is only in the forward phase:
+we use Dijkstra's algorithm instead of BFS.
+
+\subsection{Forward Phase (Dijkstra + Path Counting)}
+
+For a fixed source $s$:
+\begin{itemize}[leftmargin=2em]
+  \item Use Dijkstra to compute shortest distances $\dist[\cdot]$.
+  \item While relaxing edges, maintain:
+  \begin{itemize}
+      \item $\sig[w]$ = number of shortest paths from $s$ to $w$
+      \item $\Pred[w]$ = predecessors of $w$ on shortest paths
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Relaxation rules.}
+When exploring edge $(v,w)$ with tentative distance
+\[
+d_{\text{new}} = \dist[v] + \omega(v,w),
+\]
+we update as follows:
+\begin{itemize}[leftmargin=2em]
+  \item If $d_{\text{new}} < \dist[w]$, then a strictly shorter path is found:
+  \[
+    \dist[w] \gets d_{\text{new}}, \quad
+    \sig[w] \gets \sig[v], \quad
+    \Pred[w] \gets [v].
+  \]
+  \item If $d_{\text{new}} = \dist[w]$, then an additional shortest path is found:
+  \[
+    \sig[w] \gets \sig[w] + \sig[v], \quad
+    \text{append } v \text{ to } \Pred[w].
+  \]
+\end{itemize}
+
+\subsection{Pseudocode (Weighted Forward Phase)}
+
+\begin{algorithm}[H]
+\caption{Weighted Forward Phase for Brandes (Dijkstra + Path Counting)}
+\begin{algorithmic}[1]
+\ForAll{$w \in \V$}
+    \State $\Pred[w] \gets [\ ]$
+    \State $\sig[w] \gets 0$
+    \State $\dist[w] \gets \infty$
+\EndFor
+\State $\sig[s] \gets 1$
+\State $\dist[s] \gets 0$
+\State $S \gets$ empty list
+\State $Q \gets$ min-priority queue with $(0, s)$
+
+\While{$Q$ not empty}
+    \State $(d_v, v) \gets$ extract-min from $Q$
+    \If{$d_v > \dist[v]$}
+        \State \textbf{continue} \Comment{stale queue entry}
+    \EndIf
+    \State append $v$ to $S$
+
+    \ForAll{$(v,w) \in \mathrm{Adj}(v)$}
+        \State $d_{\text{new}} \gets \dist[v] + \omega(v,w)$
+
+        \If{$d_{\text{new}} < \dist[w]$}
+            \State $\dist[w] \gets d_{\text{new}}$
+            \State insert $(\dist[w], w)$ into $Q$
+            \State $\sig[w] \gets \sig[v]$
+            \State $\Pred[w] \gets [v]$
+        \ElsIf{$d_{\text{new}} = \dist[w]$}
+            \State $\sig[w] \gets \sig[w] + \sig[v]$
+            \State append $v$ to $\Pred[w]$
+        \EndIf
+    \EndFor
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Backward Phase (Same as Unweighted)}
+
+After the weighted forward phase, the backward dependency accumulation is identical to
+the unweighted case:
+\[
+\dep[v] \gets \dep[v] + \frac{\sig[v]}{\sig[w]}(1 + \dep[w])
+\quad \text{for } v \in \Pred[w].
+\]
+
+\subsection{Complexity}
+
+Using Dijkstra in each single-source traversal yields:
+\[
+O(|\V||\E| + |\V|^2 \log |\V|)
+\]
+for weighted graphs (with an appropriate priority queue implementation), while the
+unweighted case remains:
+\[
+O(|\V||\E|).
+\]
+
+\subsection{Implementation Notes for Real Data}
+
+\paragraph{Positive weights only.}
+The implementation should validate $\omega(e) > 0$ for all edges.
+
+\paragraph{Floating point equality.}
+If weights are floating-point values, exact equality checks in
+\[
+d_{\text{new}} = \dist[w]
+\]
+can be numerically unstable. In practice, use one of:
+\begin{itemize}[leftmargin=2em]
+  \item integer weights (preferred for parity testing), or
+  \item a tolerance $\varepsilon$ for comparisons.
+\end{itemize}
+
+\paragraph{Interpretation of weights.}
+For weighted betweenness, weights are treated as \emph{distances/costs}, not strengths.
+If your CSV weights encode strength/similarity, transform them before using weighted
+shortest paths (e.g., inverse or another monotone conversion).

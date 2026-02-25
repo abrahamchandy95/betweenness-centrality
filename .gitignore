@@ -1,0 +1,140 @@
+# =========================
+# Python bytecode / caches
+# =========================
+__pycache__/
+*.py[codz]
+*$py.class
+
+# =========================
+# Virtual environments
+# =========================
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# =========================
+# Packaging / build artifacts
+# =========================
+build/
+dist/
+site/
+.eggs/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+
+# =========================
+# Test / coverage / tool caches
+# =========================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+.hypothesis/
+.cache/
+
+# =========================
+# Jupyter / notebooks
+# =========================
+.ipynb_checkpoints/
+
+# =========================
+# Logs / local env files
+# =========================
+*.log
+.env
+.env.*
+!.env.example
+
+# =========================
+# IDE / editor files
+# =========================
+.vscode/
+.idea/
+*.swp
+*~
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# LaTeX build artifacts (for docs/math/*.tex)
+# Keep the .tex sources tracked, ignore generated files
+# =========================
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.xdv
+*.dvi
+*.nav
+*.snm
+*.vrb
+*.ilg
+*.ind
+*.idx
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.xdy
+*.tdo
+*.loa
+*.lol
+*.maf
+*.mtc*
+*.pdfsync
+latex.out/
+_minted*/
+pythontex-files-*/
+
+# Optional: ignore compiled PDFs if you don't want them in git
+# *.pdf
+
+# =========================
+# Project-specific generated outputs
+# =========================
+results/
+reports/generated/
+tmp/
+temp/
+.gitignore
+
+# TigerGraph / experiment exports (local or generated)
+data/tg_exports/
+data/tmp/
+data/generated/
+
+# =========================
+# Keep placeholder files
+# =========================
+!.gitkeep

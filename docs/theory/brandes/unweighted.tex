@@ -1,0 +1,117 @@
+\section{Brandes Algorithm for Unweighted Graphs}
+\label{sec:brandes-unweighted}
+
+\subsection{Single-Source Dependency}
+
+For a fixed source $s \in \V$, define the \emph{single-source dependency}:
+\begin{equation}
+  \dep_s(v) := \sum_{t \in \V} \dep_{st}(v),
+\end{equation}
+where $\dep_{st}(v) = \sig_{st}(v)/\sig_{st}$ is the pair dependency of $(s,t)$ on $v$.
+
+Brandes' recursion is:
+\begin{equation}
+  \dep_s(v)
+  =
+  \sum_{w : v \in \Pred_s(w)}
+  \frac{\sig_{sv}}{\sig_{sw}} \left(1 + \dep_s(w)\right),
+  \label{eq:brandes-recursion}
+\end{equation}
+where $\Pred_s(w)$ is the set of predecessors of $w$ on shortest paths from $s$.
+
+\subsection{Two-Phase Structure}
+
+For each source vertex $s$, the algorithm has two phases.
+
+\paragraph{Phase 1 (Forward: BFS).}
+Compute:
+\begin{itemize}[leftmargin=2em]
+  \item $\dist[\cdot]$ = shortest-path distance from $s$
+  \item $\sig[\cdot]$ = number of shortest paths from $s$
+  \item $\Pred[\cdot]$ = predecessor lists on shortest paths from $s$
+  \item $S$ = stack of vertices in nondecreasing distance order of discovery
+\end{itemize}
+
+\paragraph{Phase 2 (Backward: Dependency accumulation).}
+Pop vertices from $S$ in reverse order (i.e., nonincreasing distance from $s$), and apply
+Equation~\eqref{eq:brandes-recursion} to accumulate dependencies into $\dep[\cdot]$.
+Then add $\dep[w]$ to $\BC[w]$ for all $w \ne s$.
+
+\subsection{Pseudocode (Unweighted)}
+\label{subsec:brandes-unweighted-pseudocode}
+
+\begin{algorithm}[H]
+\caption{Brandes Betweenness (Unweighted, Vertex Betweenness)}
+\begin{algorithmic}[1]
+\ForAll{$v \in \V$}
+    \State $\BC[v] \gets 0$
+\EndFor
+
+\ForAll{$s \in \V$}
+    \State $S \gets$ empty stack
+    \ForAll{$w \in \V$}
+        \State $\Pred[w] \gets [\ ]$
+        \State $\sig[w] \gets 0$
+        \State $\dist[w] \gets -1$
+    \EndFor
+    \State $\sig[s] \gets 1$
+    \State $\dist[s] \gets 0$
+
+    \State $Q \gets$ empty queue
+    \State enqueue $s$ onto $Q$
+
+    \While{$Q$ not empty}
+        \State $v \gets$ dequeue from $Q$
+        \State push $v$ onto $S$
+
+        \ForAll{$w \in \mathrm{Adj}(v)$}
+            \If{$\dist[w] < 0$}
+                \State enqueue $w$ onto $Q$
+                \State $\dist[w] \gets \dist[v] + 1$
+            \EndIf
+            \If{$\dist[w] = \dist[v] + 1$}
+                \State $\sig[w] \gets \sig[w] + \sig[v]$
+                \State append $v$ to $\Pred[w]$
+            \EndIf
+        \EndFor
+    \EndWhile
+
+    \ForAll{$v \in \V$}
+        \State $\dep[v] \gets 0$
+    \EndFor
+
+    \While{$S$ not empty}
+        \State $w \gets$ pop from $S$
+        \ForAll{$v \in \Pred[w]$}
+            \State $\dep[v] \gets \dep[v] + \dfrac{\sig[v]}{\sig[w]}(1 + \dep[w])$
+        \EndFor
+        \If{$w \ne s$}
+            \State $\BC[w] \gets \BC[w] + \dep[w]$
+        \EndIf
+    \EndWhile
+\EndFor
+
+\State \textbf{return} $\BC$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Undirected Correction}
+
+If $G$ is undirected and the implementation iterates over every source $s$, shortest-path
+contributions are counted twice (once from each direction of an unordered pair). A final
+correction is therefore:
+\[
+\BC[v] \gets \frac{\BC[v]}{2}
+\quad \text{for all } v \in \V.
+\]
+
+\subsection{Optional Cutoff: \texttt{max\_hops}}
+
+For parity testing with systems that support a hop cutoff, a practical extension is
+\texttt{max\_hops}. In the unweighted BFS phase, if $\dist[v] \geq H$ (where $H$ is the
+cutoff), we do not expand neighbors of $v$.
+
+\paragraph{Important note.}
+This changes the mathematical object being computed: it becomes a \emph{truncated}
+betweenness score based only on shortest paths within the allowed hop radius.
+It is useful for parity and experiments, but should be documented as a nonstandard variant.

@@ -1,0 +1,86 @@
+\section{Implementation Mapping}
+\label{sec:implementation-mapping}
+
+This section maps the formal notation to Python variable names and module boundaries
+in the repository.
+
+\subsection{Symbol to Variable Names}
+
+\begin{itemize}[leftmargin=2em]
+  \item $\BC$ (betweenness centrality) $\rightarrow$ \texttt{bc}
+  \item $\sig$ (shortest-path counts) $\rightarrow$ \texttt{sigma}
+  \item $\dist$ (distance from source) $\rightarrow$ \texttt{dist}
+  \item $\Pred$ (predecessors) $\rightarrow$ \texttt{pred}
+  \item $\dep$ (dependency) $\rightarrow$ \texttt{delta}
+  \item traversal order stack/list $\rightarrow$ \texttt{stack}
+\end{itemize}
+
+\subsection{Code Module Mapping}
+
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{betweenness\_centrality.algorithms.brandes.unweighted}
+    \begin{itemize}
+      \item BFS forward phase
+      \item dependency back-propagation
+      \item optional undirected divide-by-2 correction
+      \item optional normalization
+      \item optional \texttt{max\_hops}
+    \end{itemize}
+
+  \item \texttt{betweenness\_centrality.algorithms.brandes.weighted}
+    \begin{itemize}
+      \item Dijkstra forward phase (positive weights only)
+      \item same dependency back-propagation
+      \item optional undirected divide-by-2 correction
+      \item optional normalization
+    \end{itemize}
+
+  \item \texttt{betweenness\_centrality.io.csv\_edges}
+    \begin{itemize}
+      \item parse edge-list CSVs
+      \item schema detection/selection:
+      \begin{itemize}
+        \item unweighted: \texttt{src,dst}
+        \item weighted: \texttt{src,dst,weight}
+        \item heterogeneous: \texttt{src,src\_type,dst,dst\_type,weight}
+      \end{itemize}
+      \item heterogeneous baseline:
+      \begin{itemize}
+        \item connectivity from \texttt{src,dst}
+        \item type columns stored as metadata
+        \item \texttt{weight} ignored for unweighted parity mode
+      \end{itemize}
+    \end{itemize}
+
+  \item \texttt{betweenness\_centrality.validation.edge\_checks}
+    \begin{itemize}
+      \item self-loops
+      \item duplicate edges
+      \item empty rows
+      \item unknown nodes (if a node file is supplied)
+      \item invalid / nonpositive weights
+    \end{itemize}
+\end{itemize}
+
+\subsection{Repository Conventions (Recommended)}
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Raw mode default}: unnormalized scores (best for parity testing)
+  \item \textbf{Directedness}: explicit config flag, never inferred silently
+  \item \textbf{Undirected correction}: enabled for exact undirected Brandes scores
+  \item \textbf{Weight semantics}: interpreted as distances for weighted runs
+  \item \textbf{Parity profile}: a named config preset can pin settings used to match another system
+\end{itemize}
+
+\subsection{Testing Checklist Linked to Theory}
+
+Each integration test should correspond to a property documented in this theory:
+
+\begin{itemize}[leftmargin=2em]
+  \item complete graph $\Rightarrow$ all vertex betweenness scores are zero
+  \item path graph $\Rightarrow$ central vertices exceed endpoints
+  \item cycle graph $\Rightarrow$ symmetry implies equal scores
+  \item tree graph $\Rightarrow$ leaves have zero betweenness
+  \item directed DAG $\Rightarrow$ direction changes reachable shortest paths
+  \item weighted graph $\Rightarrow$ shortest paths depend on weight totals, not edge count
+\end{itemize}

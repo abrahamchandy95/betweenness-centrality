@@ -1,0 +1,45 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+% ---------- Macros ----------
+\newcommand{\V}{V}
+\newcommand{\E}{E}
+\newcommand{\dist}{d}
+\newcommand{\BC}{BC}
+\newcommand{\Pred}{P}
+\newcommand{\sig}{\sigma}
+\newcommand{\dep}{\delta}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{Betweenness Centrality Theory}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\bigskip
+
+\input{overview}
+\input{brandes/unweighted}
+\input{brandes/weighted}
+\input{brandes/implementation_mapping}
+
+\end{document}

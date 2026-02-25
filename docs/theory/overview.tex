@@ -1,0 +1,69 @@
+\section{Overview}
+\label{sec:overview}
+
+\subsection{Graph Model}
+
+Let $G = (\V, \E)$ be a graph. Depending on the dataset and run configuration, $G$ may be:
+\begin{itemize}[leftmargin=2em]
+  \item directed or undirected,
+  \item unweighted (all edges have unit length), or
+  \item weighted (each edge $(u,v)$ has a positive weight $\omega(u,v) > 0$).
+\end{itemize}
+
+\subsection{Shortest-Path Quantities}
+
+For vertices $s,t \in \V$:
+\begin{align}
+  \sig_{st} &:= \text{number of shortest paths from } s \text{ to } t, \\
+  \sig_{st}(v) &:= \text{number of shortest paths from } s \text{ to } t \text{ that pass through } v.
+\end{align}
+
+We use the convention that endpoints are \emph{not} counted as interior vertices:
+\[
+\sig_{st}(v) = 0 \quad \text{if } v \in \{s,t\}.
+\]
+
+\subsection{Betweenness Centrality Definition}
+
+The (unnormalized) betweenness centrality of a vertex $v$ is
+\begin{equation}
+  \BC(v) = \sum_{\substack{s,t \in \V \\ s \ne t \\ s \ne v \\ t \ne v}}
+  \frac{\sig_{st}(v)}{\sig_{st}}.
+  \label{eq:bc-definition}
+\end{equation}
+
+This is the standard shortest-path betweenness definition used in major graph systems.
+
+\subsection{Directed vs Undirected Counting Conventions}
+
+\paragraph{Directed graphs.}
+Pairs $(s,t)$ and $(t,s)$ are distinct, because shortest paths may differ by direction.
+
+\paragraph{Undirected graphs.}
+The pair $\{s,t\}$ is usually counted once. In many implementations, the Brandes accumulation
+naturally counts ordered source-target pairs and then a final division by $2$ is applied to
+obtain the usual undirected convention.
+
+\subsection{Normalization Conventions}
+
+Normalization is optional and often not used when comparing against 
+algorithm outputs
+
+A common normalization for vertex betweenness is:
+\begin{itemize}[leftmargin=2em]
+  \item directed: divide by $(n-1)(n-2)$
+  \item undirected: divide by $(n-1)(n-2)/2$
+\end{itemize}
+for $n = |\V|$, when endpoints are excluded.
+
+\subsection{Why We Use Brandes}
+
+The direct all-pairs approach is expensive because it conceptually sums path contributions
+over all source-target pairs. Brandes algorithm reorganizes this into
+\emph{single-source shortest-path traversals} plus a \emph{dependency accumulation} step,
+which yields:
+\begin{itemize}[leftmargin=2em]
+  \item unweighted: $O(|\V||\E|)$
+  \item weighted: $O(|\V||\E| + |\V|^2 \log |\V|)$
+\end{itemize}
+with $O(|\V| + |\E|)$ space.
