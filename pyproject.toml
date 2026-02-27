@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=82", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "betweenness-centrality"
+version = "0.1.0"
+description = "Betweenness centrality algorithms (Brandes first)"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "networkx==3.6.1",
+  "types-networkx==3.6.1.20260210",
+  "ruff>=0.6",
+  "basedpyright>=1.25",
+]
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/validation"]
+pythonpath = ["src"]
+
+[tool.basedpyright]
+include = ["src"]
+pythonVersion = "3.14"
+typeCheckingMode = "recommended"
+executionEnvironments = [
+  { root = ".", extraPaths = ["src"] }
+]

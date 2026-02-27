@@ -129,11 +129,6 @@ tmp/
 temp/
 .gitignore
 
-# TigerGraph / experiment exports (local or generated)
-data/tg_exports/
-data/tmp/
-data/generated/
-
 # =========================
 # Keep placeholder files
 # =========================
